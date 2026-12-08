@@ -24,7 +24,8 @@ input{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--bd);back
 .ov{position:fixed;inset:0;background:var(--bg);z-index:9;padding:calc(30px + env(safe-area-inset-top,0px)) 20px;text-align:center;overflow:auto}
 .big{font-size:84px;font-weight:800;color:var(--rd);line-height:1}
 textarea{width:100%;font:inherit;padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);min-height:90px}
-</style></head><body><div class="w">
+</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<style>select{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}#hm{height:340px;border-radius:12px;isolation:isolate;z-index:0;border:1px solid var(--bd)}</style></head><body><div class="w">
 <p class="mu" style="margin:0">Safer journeys · Stronger communities</p>
 <h1>Emergency Support</h1>
 <p class="mu">Press and hold SOS. You get a few seconds to cancel, then your location message is prepared for your trusted contacts.</p>
@@ -48,6 +49,11 @@ textarea{width:100%;font:inherit;padding:9px;border-radius:8px;border:1px solid 
 <div class="card"><h2>Journey check-in</h2><p class="mu">Set a timer for your trip. If you don’t confirm arrival, SOS starts automatically.</p>
 <div class="row"><input id="jm" type="number" min="1" max="240" value="20" style="width:90px"> <span>minutes</span><button class="p" id="jb" onclick="journey()">Start</button></div>
 <p id="js" class="mu"></p></div></div>
+
+<div class="card"><h2>Community safety map</h2><p class="mu">Anonymous reports from other women, grouped into ~150 m cells. <b>Darker red</b> = more recent, more serious and confirmed by several people. <b>Dashed</b> = only one reporter so far.</p>
+<div id="hm"></div><p id="hmw" style="color:var(--rd);font-weight:600;margin:8px 0 0"></p><p id="hmi" class="mu">Loading map…</p>
+<div class="row"><select id="hc"><option>Poor lighting</option><option>Harassment</option><option>Stalking / followed</option><option>Isolated stretch</option><option>Unsafe transport stop</option></select><button class="d" onclick="reportHM()">Report unsafe spot</button><button onclick="locate()">📍 My location</button></div>
+<p class="mu">Tap the map to choose a spot (or leave it empty to use your GPS). No name or account is stored, only a ~150 m cell and a random device code used to stop spam. Reports fade over a few days.</p></div>
 
 <div class="card"><h2>National helplines (India)</h2>
 <div class="hl"><span>Emergency (all services)</span><a class="btn" href="tel:112">112</a></div>
@@ -142,5 +148,35 @@ async function trackView(id){$('#ovl').innerHTML='<div class="ov"><h1>Live locat
   draw($('#tsv'),(v.trail||[]).map(s=>String(s).split(',').map(Number)));
   const a=$('#tl');a.textContent='';const l=document.createElement('a');l.className='btn d';l.target='_blank';l.href=`https://maps.google.com/?q=${la.toFixed(5)},${lo.toFixed(5)}`;l.textContent='Open in Maps ('+la.toFixed(4)+', '+lo.toFixed(4)+')';a.appendChild(l)},()=>{$('#tv').textContent='Could not load live data.'})}
 if(/^#track-[a-z0-9]+$/.test(location.hash))trackView(location.hash.slice(7));
+
+// ---- community heatmap
+const G=0.0015;
+const DEV=(()=>{try{let d=localStorage.getItem('es_dev');if(!d){d=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)).toLowerCase();localStorage.setItem('es_dev',d)}return d}catch(e){return 'x'+Math.random().toString(36).slice(2,14)}})();
+let hm,layer,sel=null,selMk=null,me=null,ht;
+function initHM(){if(!window.L){$('#hmi').textContent='Map library could not load (check your internet connection).';return}
+ hm=L.map('hm').setView([20.59,78.96],5);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(hm);
+ layer=L.layerGroup().addTo(hm);hm.on('moveend',loadHM);
+ hm.on('click',e=>{sel=e.latlng;if(selMk)selMk.setLatLng(sel);else selMk=L.marker(sel).addTo(hm);$('#hmi').textContent='Spot selected. Choose a category and tap “Report unsafe spot”.'});
+ locate();loadHM()}
+function locate(){if(!navigator.geolocation||!hm)return;navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];hm.setView(me,16)},()=>{$('#hmi').textContent='GPS unavailable – pan and zoom the map, then tap to pick a spot.'},{enableHighAccuracy:true,timeout:8000})}
+function loadHM(){clearTimeout(ht);ht=setTimeout(async()=>{
+ if(hm.getZoom()<12){layer.clearLayers();$('#hmi').textContent='Zoom in to see community reports.';return}
+ const b=hm.getBounds();
+ try{const r=await fetch(`/api/heatmap?s=${b.getSouth()}&w=${b.getWest()}&n=${b.getNorth()}&e=${b.getEast()}`);if(!r.ok)throw 0;paintHM(await r.json())}catch(e){$('#hmi').textContent='Could not load reports.'}},400)}
+function paintHM(cells){layer.clearLayers();let v=0,u=0,warn=false;
+ cells.forEach(c=>{const b=[[c.i*G,c.j*G],[(c.i+1)*G,(c.j+1)*G]];c.verified?v++:u++;
+  const st=c.verified?{stroke:false,fillColor:'#d62f4b',fillOpacity:Math.min(.7,.15+c.score/10)}:{color:'#d62f4b',weight:1.5,dashArray:'4',fill:false};
+  const ago=Math.max(1,Math.round((Date.now()-c.last)/36e5));
+  L.rectangle(b,st).addTo(layer).bindPopup(`<b>${c.verified?'Verified':'Unverified'} area</b><br>${Number(c.n)} reporter(s)<br>${Object.entries(c.cats).map(([k,n])=>esc(k)+' ×'+Number(n)).join('<br>')}<br>Last report ~${ago} h ago`);
+  if(me&&c.verified&&c.score>=3&&Math.abs(c.i-Math.floor(me[0]/G))<=1&&Math.abs(c.j-Math.floor(me[1]/G))<=1)warn=true});
+ $('#hmw').textContent=warn?'⚠ Caution: community reports of unsafe conditions within ~200 m of you.':'';
+ $('#hmi').textContent=cells.length?`${v} verified · ${u} unverified cells in view. Tap a cell for details.`:'No reports in this view yet. Be the first to add one.'}
+async function reportHM(){const pt=sel?[sel.lat,sel.lng]:me;if(!pt){$('#hmi').textContent='Tap the map to pick a spot, or allow GPS first.';return}
+ try{const r=await fetch('/api/reports',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:pt[0],lng:pt[1],cat:$('#hc').value,dev:DEV})});
+  if(r.status==429){$('#hmi').textContent='You already reported here recently (or hit the hourly limit).';return}
+  if(!r.ok)throw 0;lg('Reported “'+$('#hc').value+'” on the community map');$('#hmi').textContent='Thank you – report added anonymously.';loadHM()}catch(e){$('#hmi').textContent='Could not send report. Try again.'}}
+initHM();
 rc();
 </script></body></html>
+
