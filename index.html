@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Emergency Support – SOS</title>
+<meta name="claude:search" content="An emergency support page for women's safety with a hold-to-trigger SOS button, countdown cancel, live GPS location message to trusted contacts, Indian helpline numbers (112, 181, 1091), and a journey check-in timer that auto-triggers SOS. Similar to women's safety apps like Abhaya Sakhi.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fdf6f8;--sf:#fff;--tx:#2a1f26;--mu:#74666e;--ac:#8e2a5b;--rd:#d62f4b;--gn:#238a57;--bd:#ecdde4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#18121a;--sf:#241b27;--tx:#f4ecf1;--mu:#aa9ba5;--ac:#e08ab5;--rd:#ff5a75;--gn:#4cc48a;--bd:#3d2f42}}
+:root[data-theme="dark"]{--bg:#18121a;--sf:#241b27;--tx:#f4ecf1;--mu:#aa9ba5;--ac:#e08ab5;--rd:#ff5a75;--gn:#4cc48a;--bd:#3d2f42}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:760px;margin:auto;padding:16px}
+h1{font-size:24px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}.mu{color:var(--mu);font-size:13px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:14px 0}
+.g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+button,.btn{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:9px 14px;text-decoration:none;display:inline-block}
+.p{background:var(--ac);color:#fff;border-color:var(--ac)}.d{background:var(--rd);color:#fff;border-color:var(--rd)}
+#sos{width:200px;height:200px;border-radius:50%;border:0;background:var(--rd);color:#fff;font-size:34px;font-weight:800;display:block;margin:12px auto;position:relative;overflow:hidden;touch-action:none;user-select:none;box-shadow:0 0 0 12px color-mix(in srgb,var(--rd) 18%,transparent)}
+#sos i{position:absolute;left:0;bottom:0;width:100%;height:0;background:rgba(0,0,0,.3)}
+#sos small{display:block;font-size:12px;font-weight:500}
+input{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:100%}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hl{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)}.hl:last-child{border:0}
+.pill{padding:2px 9px;border-radius:99px;font-size:12px;background:color-mix(in srgb,var(--gn) 18%,transparent);color:var(--gn)}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:9;padding:calc(30px + env(safe-area-inset-top,0px)) 20px;text-align:center;overflow:auto}
+.big{font-size:84px;font-weight:800;color:var(--rd);line-height:1}
+textarea{width:100%;font:inherit;padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);min-height:90px}
+</style></head><body><div class="w">
+<p class="mu" style="margin:0">Safer journeys · Stronger communities</p>
+<h1>Emergency Support</h1>
+<p class="mu">Press and hold SOS. You get a few seconds to cancel, then your location message is prepared for your trusted contacts.</p>
+
+<div class="card"><button id="sos">SOS<small>hold 2 seconds</small><i id="fill"></i></button>
+<p class="mu" style="text-align:center">Not in immediate danger? Use the journey check-in below instead.</p>
+<div class="row" style="justify-content:center"><a class="btn d" href="tel:112">📞 Call 112</a><a class="btn" href="tel:181">Women Helpline 181</a></div></div>
+
+<div class="card"><div class="row"><h2 style="margin:0">Live location sharing</h2><span class="pill" id="lst" style="background:var(--bd);color:var(--mu)">off</span></div>
+<p class="mu">Streams your real GPS position while on. Sharing also starts automatically when SOS is sent.</p>
+<svg id="mini" viewBox="0 0 300 200" style="width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:12px"></svg>
+<p id="lin" class="mu">Not sharing.</p>
+<div class="row"><button class="p" id="lb" onclick="toggleLive()">Start sharing</button><button onclick="textLive()">💬 Text latest location</button><button onclick="copyLive()">Copy live link</button></div>
+<p class="mu">Anyone with the live link sees your position update every ~10 s. Stop sharing deletes it. Contacts without access still get the Maps link by SMS.</p></div>
+
+<div class="g">
+<div class="card"><h2>Trusted contacts</h2><div id="cl"></div>
+<div class="row" style="margin-top:8px"><input id="cn" placeholder="Name" style="flex:1"><input id="cp" placeholder="Phone (+91…)" inputmode="tel" style="flex:1"></div>
+<p><button class="p" onclick="addC()">Add contact</button></p></div>
+
+<div class="card"><h2>Journey check-in</h2><p class="mu">Set a timer for your trip. If you don’t confirm arrival, SOS starts automatically.</p>
+<div class="row"><input id="jm" type="number" min="1" max="240" value="20" style="width:90px"> <span>minutes</span><button class="p" id="jb" onclick="journey()">Start</button></div>
+<p id="js" class="mu"></p></div></div>
+
+<div class="card"><h2>National helplines (India)</h2>
+<div class="hl"><span>Emergency (all services)</span><a class="btn" href="tel:112">112</a></div>
+<div class="hl"><span>Women Helpline</span><a class="btn" href="tel:181">181</a></div>
+<div class="hl"><span>Police women’s helpline</span><a class="btn" href="tel:1091">1091</a></div>
+<div class="hl"><span>Police</span><a class="btn" href="tel:100">100</a></div>
+<div class="hl"><span>Ambulance</span><a class="btn" href="tel:108">108</a></div>
+<div class="hl"><span>Cyber crime</span><a class="btn" href="tel:1930">1930</a></div>
+<p class="mu">Numbers can change; confirm on official government sites.</p></div>
+
+<div class="card"><h2>Alert history</h2><div id="lg" class="mu">No alerts yet.</div></div>
+<p class="mu">This is a browser prototype: it prepares the alert and opens your phone’s SMS or share sheet, but cannot send messages by itself. Location needs your permission.</p>
+</div><div id="ovl"></div>
+<script>
+const $=s=>document.querySelector(s);let C=[],L=[];
+try{C=JSON.parse(localStorage.getItem('es_c')||'[]');L=JSON.parse(localStorage.getItem('es_l')||'[]')}catch(e){}
+const sv=()=>{try{localStorage.setItem('es_c',JSON.stringify(C));localStorage.setItem('es_l',JSON.stringify(L.slice(0,15)))}catch(e){}};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function rc(){$('#cl').innerHTML=C.length?C.map((c,i)=>`<div class="hl"><span>${esc(c.n)}<br><span class="mu">${esc(c.p)}</span></span><button onclick="C.splice(${i},1);sv();rc()">Remove</button></div>`).join(''):'<p class="mu">Add at least one contact so SOS knows who to message.</p>';
+ $('#lg').innerHTML=L.length?L.map(l=>`<div class="hl"><span>${new Date(l.t).toLocaleString()} · ${esc(l.m)}</span></div>`).join(''):'No alerts yet.'}
+function addC(){const n=$('#cn').value.trim(),p=$('#cp').value.trim();if(!n||!/^[+\d][\d\s-]{6,}$/.test(p))return;C.push({n,p});$('#cn').value=$('#cp').value='';sv();rc()}
+function lg(m){L.unshift({t:Date.now(),m});sv();rc()}
+// hold-to-trigger
+const b=$('#sos'),f=$('#fill');let st,raf;
+b.onpointerdown=e=>{e.preventDefault();st=Date.now();(function s(){const p=Math.min(1,(Date.now()-st)/2000);f.style.height=p*100+'%';if(p>=1){f.style.height=0;countdown('SOS button');return}raf=requestAnimationFrame(s)})()};
+b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{cancelAnimationFrame(raf);f.style.height=0};
+// countdown
+let ct;function countdown(src){let n=5;const d=()=>$('#ovl').innerHTML=`<div class="ov"><p class="mu">${esc(src)}</p><div class="big">${n}</div><p><b>Sending SOS in ${n}s</b></p><p><button class="p" style="padding:14px 28px" onclick="cancelSOS()">Cancel – I’m safe</button></p><p><button class="d" onclick="clearInterval(ct);send('${esc(src)}')">Send now</button></p></div>`;
+ d();clearInterval(ct);ct=setInterval(()=>{n--;if(n<=0){clearInterval(ct);send(src)}else d()},1000)}
+function cancelSOS(){clearInterval(ct);$('#ovl').innerHTML='';lg('SOS cancelled – no alert sent')}
+// send
+function send(src){startLive();
+ $('#ovl').innerHTML='<div class="ov"><p>Getting your location…</p></div>';
+ const done=(loc)=>{const msg=`🚨 EMERGENCY – I need help. ${loc?'My location: '+loc+(liveUrl()?' · Live tracking: '+liveUrl():''):'My location could not be read; please call me.'} (${new Date().toLocaleTimeString()})`;
+  const nums=C.map(c=>c.p.replace(/[^\d+]/g,'')).join(',');
+  lg('SOS triggered via '+src+(loc?' with location':' without location'));
+  $('#ovl').innerHTML=`<div class="ov"><h1 style="color:var(--rd)">SOS ready to send</h1>
+  <p class="mu">Tap below to send from your phone. Then call 112 if you’re in danger.</p>
+  <textarea id="mg">${esc(msg)}</textarea><p>
+  ${C.length?`<a class="btn d" href="sms:${nums}?body=${encodeURIComponent(msg)}" style="padding:14px 20px">💬 Text my ${C.length} contact(s)</a>`:'<span class="mu">No contacts saved – add some to enable SMS.</span>'}
+  <a class="btn" href="tel:112" style="padding:14px 20px">📞 Call 112</a></p>
+  <p><button onclick="navigator.share?navigator.share({text:$('#mg').value}).catch(()=>{}):navigator.clipboard&&navigator.clipboard.writeText($('#mg').value)">Share / copy message</button>
+  <button onclick="$('#ovl').innerHTML=''">I’m safe – close</button></p></div>`};
+ if(!navigator.geolocation)return done('');
+ navigator.geolocation.getCurrentPosition(p=>done(`https://maps.google.com/?q=${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`),()=>done(''),{enableHighAccuracy:true,timeout:8000,maximumAge:10000})}
+// journey
+let jt=null,je=0;
+function journey(){if(jt){clearInterval(jt);jt=null;$('#jb').textContent='Start';$('#js').textContent='Arrived safe – check-in ended.';lg('Journey ended safely');return}
+ const m=Math.min(240,Math.max(1,+$('#jm').value||20));je=Date.now()+m*6e4;$('#jb').textContent='I’ve arrived safe';lg('Journey started ('+m+' min)');
+ jt=setInterval(()=>{const r=je-Date.now();if(r<=0){clearInterval(jt);jt=null;$('#jb').textContent='Start';$('#js').textContent='Check-in missed.';countdown('missed journey check-in')}
+  else $('#js').textContent='Time left: '+Math.floor(r/6e4)+':'+String(Math.floor(r/1e3)%60).padStart(2,'0')},1000)}
+
+// ---- live GPS sharing
+const BASE=location.origin+location.pathname;
+const dbp=Promise.resolve({doc:path=>{const u='/api/sessions/'+path.split('/')[1];return{
+ set:d=>fetch(u,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(r=>{if(!r.ok)throw new Error('save failed')}),
+ delete:()=>fetch(u,{method:'DELETE'}),
+ onSnapshot:(ok,bad)=>{const t=async()=>{try{const r=await fetch(u,{cache:'no-store'});const j=r.status==200?await r.json():null;ok({exists:!!j,data:()=>j})}catch(e){bad&&bad(e)}};t();const i=setInterval(t,5000);return()=>clearInterval(i)}}}});
+let wid=null,sid=null,trail=[],lastPos=null,lastPush=0,wl=null;
+function draw(svg,tr){if(!svg)return;if(!tr.length){svg.innerHTML='';return}
+ const la=tr.map(p=>p[0]),lo=tr.map(p=>p[1]),a0=Math.min(...la),a1=Math.max(...la),o0=Math.min(...lo),o1=Math.max(...lo),sp=Math.max(a1-a0,o1-o0,.0004);
+ const X=o=>150+((o-(o0+o1)/2)/sp)*240,Y=a=>100-((a-(a0+a1)/2)/sp)*160,l=tr[tr.length-1];
+ svg.innerHTML=`<polyline points="${tr.map(p=>X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join(' ')}" fill="none" stroke="var(--ac)" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(l[1]).toFixed(1)}" cy="${Y(l[0]).toFixed(1)}" r="7" fill="var(--rd)" stroke="#fff" stroke-width="2"/>`}
+const mapsUrl=p=>`https://maps.google.com/?q=${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
+const liveUrl=()=>sid?BASE+'#track-'+sid:'';
+function ui(){const on=wid!==null;$('#lb').textContent=on?'Stop sharing':'Start sharing';const t=$('#lst');t.textContent=on?'● live':'off';t.style.background=on?'':'var(--bd)';t.style.color=on?'':'var(--mu)';
+ $('#lin').textContent=on?(lastPos?`±${Math.round(lastPos.acc)} m · updated ${new Date(lastPos.t).toLocaleTimeString()} · `+(dbOK?'live link ready':'live link unavailable here – SMS uses Maps link'):'Waiting for GPS fix…'):'Not sharing.'}
+let dbOK=false;dbp.then(d=>{dbOK=!!d;ui()});
+function startLive(){if(wid!==null)return;if(!navigator.geolocation){$('#lin').textContent='GPS not supported on this device.';return}
+ sid=Math.random().toString(36).slice(2,12);trail=[];
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wl=w).catch(()=>{})}catch(e){}
+ wid=navigator.geolocation.watchPosition(async pos=>{const c=pos.coords;lastPos={lat:c.latitude,lng:c.longitude,acc:c.accuracy||0,t:Date.now()};
+  trail.push([c.latitude,c.longitude]);if(trail.length>40)trail.shift();draw($('#mini'),trail);ui();
+  if(Date.now()-lastPush>=10000){lastPush=Date.now();const d=await dbp;if(d)try{await d.doc('sessions/'+sid).set({lat:c.latitude,lng:c.longitude,acc:c.accuracy||0,trail:trail.map(p=>p.join(',')),t:Date.now(),live:true})}catch(e){}}},
+  e=>{$('#lin').textContent=e.code==1?'Location permission denied – allow it in browser settings.':'Waiting for GPS signal…'},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+ lg('Live location sharing started');ui()}
+async function stopLive(){if(wid===null)return;navigator.geolocation.clearWatch(wid);wid=null;try{wl&&wl.release()}catch(e){}
+ const d=await dbp;if(d&&sid)try{await d.doc('sessions/'+sid).delete()}catch(e){}
+ sid=null;lastPos=null;draw($('#mini'),[]);lg('Live location sharing stopped');ui()}
+function toggleLive(){wid===null?startLive():stopLive()}
+function liveMsg(){return lastPos?`📍 Following my live location: ${liveUrl()?liveUrl()+' (or) ':''}${mapsUrl(lastPos)} (updated ${new Date(lastPos.t).toLocaleTimeString()})`:'Live location not available yet.'}
+function textLive(){if(!lastPos){$('#lin').textContent='Start sharing and wait for a GPS fix first.';return}
+ const nums=C.map(c=>c.p.replace(/[^\d+]/g,'')).join(',');if(!nums){$('#lin').textContent='Add a trusted contact first.';return}
+ location.href='sms:'+nums+'?body='+encodeURIComponent(liveMsg())}
+function copyLive(){const t=liveUrl();if(!t){$('#lin').textContent='Live link appears once sharing is on and the link service is available.';return}navigator.clipboard&&navigator.clipboard.writeText(t)}
+// tracker view for contacts
+async function trackView(id){$('#ovl').innerHTML='<div class="ov"><h1>Live location</h1><p id="tv" class="mu">Connecting…</p><svg id="tsv" viewBox="0 0 300 200" style="width:100%;max-width:420px;background:var(--sf);border:1px solid var(--bd);border-radius:12px"></svg><p id="tl"></p></div>';
+ const d=await dbp;if(!d){$('#tv').textContent='Live tracking is unavailable right now.';return}
+ let last=0;const tick=()=>{if(last){const a=Math.round((Date.now()-last)/1e3);$('#tv').textContent=a>60?`⚠ No update for ${a}s – she may have lost signal. Try calling.`:`Updated ${a}s ago`}};setInterval(tick,1000);
+ d.doc('sessions/'+id).onSnapshot(sn=>{if(!sn.exists){$('#tv').textContent='Sharing has ended (or this link is invalid).';return}
+  const v=sn.data(),la=Number(v.lat),lo=Number(v.lng);last=Number(v.t)||Date.now();tick();
+  draw($('#tsv'),(v.trail||[]).map(s=>String(s).split(',').map(Number)));
+  const a=$('#tl');a.textContent='';const l=document.createElement('a');l.className='btn d';l.target='_blank';l.href=`https://maps.google.com/?q=${la.toFixed(5)},${lo.toFixed(5)}`;l.textContent='Open in Maps ('+la.toFixed(4)+', '+lo.toFixed(4)+')';a.appendChild(l)},()=>{$('#tv').textContent='Could not load live data.'})}
+if(/^#track-[a-z0-9]+$/.test(location.hash))trackView(location.hash.slice(7));
+rc();
+</script></body></html>

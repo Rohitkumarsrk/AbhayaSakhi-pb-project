@@ -1,0 +1,8 @@
+{
+  "name": "women-safety-companion",
+  "version": "1.0.0",
+  "description": "SOS, live GPS sharing and journey check-in (no dependencies)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
