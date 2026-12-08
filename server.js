@@ -15,7 +15,7 @@ setInterval(() => {
 }, 30e3).unref();
 
 const send = (res, code, body, type = 'application/json') => {
-  res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer',
+  res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Referrer-Policy': 'strict-origin-when-cross-origin',
     'X-Content-Type-Options': 'nosniff', 'Permissions-Policy': 'geolocation=(self)' });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 };
@@ -76,3 +76,4 @@ http.createServer((req, res) => {
   if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'not found' });
   fs.readFile(path.join(__dirname, 'public', 'index.html'), (er, buf) => er ? send(res, 500, 'error', 'text/plain') : send(res, 200, buf, 'text/html; charset=utf-8'));
 }).listen(PORT, () => console.log('Safety app on http://localhost:' + PORT));
+
