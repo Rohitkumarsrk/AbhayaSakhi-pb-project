@@ -74,5 +74,22 @@ http.createServer((req, res) => {
     return send(res, 405, { error: 'method' });
   }
   if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'not found' });
-  fs.readFile(path.join(__dirname, 'public', 'index.html'), (er, buf) => er ? send(res, 500, 'error', 'text/plain') : send(res, 200, buf, 'text/html; charset=utf-8'));
+  const pubDir = path.join(__dirname, 'public');
+  if (url.pathname === '/AbhayaSakhiLogo.png' || url.pathname === '/AbhayaLogo.png') {
+    const requested = url.pathname === '/AbhayaLogo.png' ? 'AbhayaLogo.png' : 'AbhayaSakhiLogo.png';
+    return fs.readFile(path.join(pubDir, requested), (er, buf) => {
+      if (!er) return send(res, 200, buf, 'image/png');
+      fs.readFile(path.join(pubDir, 'AbhayaLogo.png'), (er2, buf2) => er2 ? send(res, 404, 'not found', 'text/plain') : send(res, 200, buf2, 'image/png'));
+    });
+  }
+  const MIME = { '.js': 'application/javascript; charset=utf-8', '.png': 'image/png', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
+  const rel = url.pathname.replace(/^\/+/, '');
+  const ext = path.extname(rel).toLowerCase();
+  if (rel && ext in MIME) {
+    const filePath = path.resolve(pubDir, rel);
+    if (filePath.startsWith(pubDir + path.sep)) {
+      return fs.readFile(filePath, (er, buf) => er ? send(res, 404, 'not found', 'text/plain') : send(res, 200, buf, MIME[ext]));
+    }
+  }
+  fs.readFile(path.join(pubDir, 'index.html'), (er, buf) => er ? send(res, 500, 'error', 'text/plain') : send(res, 200, buf, 'text/html; charset=utf-8'));
 }).listen(PORT, () => console.log('Safety app on http://localhost:' + PORT));
